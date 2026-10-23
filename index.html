@@ -130,9 +130,15 @@
     <input type="tel" id="f_tel" placeholder="09012345678" autocomplete="tel" inputmode="numeric">
     <div class="hint">日程のご相談に使わせていただきます。日中つながりやすい番号をご記入ください。</div></div>
 
-  <div class="f"><label>ご住所<span class="req">必須</span></label>
-    <input type="text" id="f_city" placeholder="例：札幌市北区北38条西2丁目1-26 ○○マンション101号" autocomplete="street-address">
-    <div class="hint">市区町村・町名・番地・号までご入力ください。建物名・部屋番号がある場合は、そちらもご入力ください。</div></div>
+  <div class="f"><label>ご住所（都道府県・市区町村）<span class="req">必須</span></label>
+    <input type="text" id="f_city" placeholder="例：北海道札幌市北区" autocomplete="address-level1 address-level2"></div>
+
+  <div class="f"><label>町名・番地・号<span class="req">必須</span></label>
+    <input type="text" id="f_addr1" placeholder="例：北38条西2丁目1-26" autocomplete="address-line1"></div>
+
+  <div class="f"><label>建物名・部屋番号</label>
+    <input type="text" id="f_addr2" placeholder="例：○○マンション101号" autocomplete="address-line2">
+    <div class="hint">マンション・アパートの方はご入力ください。戸建ての方は空欄で構いません。</div></div>
 
   <div class="f"><label>メールアドレス<span class="req">必須</span></label>
     <input type="email" id="f_email" placeholder="example@mail.com" autocomplete="email" inputmode="email">
@@ -164,7 +170,7 @@ function submit_(){
     name: el('f_name').value.trim(),
     kana: el('f_kana').value.trim(),
     tel: el('f_tel').value.trim(),
-    city: el('f_city').value.trim(),
+    city: [el('f_city').value.trim(), el('f_addr1').value.trim(), el('f_addr2').value.trim()].filter(function(x){return x;}).join(' '),
     email: el('f_email').value.trim()
   };
   var errs = [];
@@ -173,7 +179,8 @@ function submit_(){
   var telDigits = p.tel.replace(/[^0-9]/g,'');
   if(!telDigits) errs.push('お電話番号をご入力ください');
   else if(telDigits.length < 10 || telDigits.length > 11) errs.push('お電話番号は10〜11桁でご入力ください');
-  if(!p.city) errs.push('ご住所をご入力ください');
+  if(!el('f_city').value.trim()) errs.push('ご住所（都道府県・市区町村）をご入力ください');
+  if(!el('f_addr1').value.trim()) errs.push('町名・番地・号をご入力ください');
   if(!p.email) errs.push('メールアドレスをご入力ください');
   else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) errs.push('メールアドレスの形式をご確認ください');
   if(errs.length){ showErr(errs); return; }
